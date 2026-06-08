@@ -99,3 +99,13 @@ if "T1" in data_choice:
     st.info("**분석 결과 (탐구 초기)**: '메타버스', '생성형 AI' 등 산업의 표면적 기술/현상 키워드가 중심을 차지하며, 핵심 개념어(정체성, 창의성 등)는 파편화되어 개별 현상에 단순 연결되어 있습니다.")
 else:
     st.success("**분석 결과 (탐구 후기)**: '창의성', '관점' 등 인문학적 개념어들이 네트워크 중심부로 이동하여 여러 단어들을 매개하며, '환경 보호', '인간 주체성' 등 고차원적인 진로 철학 키워드로 사고가 확장(융합)되었습니다.")
+
+# 6. Standalone HTML 임베드 (워크스페이스의 static/index.html 사용)
+st.markdown("---")
+if st.button("Standalone HTML 보기"):
+    try:
+        with open('static/index.html', 'r', encoding='utf-8') as f:
+            html = f.read()
+        components.html(html, height=720, scrolling=True)
+    except Exception as e:
+        st.error(f"정적 HTML을 불러오는 중 오류 발생: {e}")
