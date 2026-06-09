@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Standalone Network Viewer</title>
+  <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
+  <link href="https://unpkg.com/vis-network/styles/vis-network.min.css" rel="stylesheet" />
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 12px; }
+    #controls { margin-bottom: 12px; }
+    #network { width: 100%; height: 620px; border: 1px solid #ddd; }
+    .ts-control { max-width: 360px; }
+  </style>
+</head>
+<body>
+  <h3>개념 기반 탐구 네트워크 (Stand-alone)</h3>
+  <div id="controls">
+    <select id="dataset-select" class="ts-control">
+      <option value="T1">탐구 초기 (T1)</option>
+      <option value="T2">탐구 후기 (T2)</option>
+    </select>
+    <button id="reset-btn">초기화</button>
+  </div>
+
+  <div id="network"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <script>
+    // 데이터 정의 (app.py와 동일한 예시 데이터)
+    const datasets = {
+      "T1": {
+        edges: [
+          ["디지털 의류","메타버스",2],["디지털 의류","정체성",2],["메타버스","정체성",1],["생성형 AI","디자인 권위",2],["생성형 AI","저작권",1],["생성형 AI","창의성",2],["디자인 권위","창의성",1],["3D 시뮬레이션","장인정신",1],["3D 시뮬레이션","지속가능성",1],["3D 시뮬레이션","정체성",2],["장인정신","정체성",1],["리셀 시장","MZ세대",2],["리셀 시장","과시적 소비",1],["리셀 시장","문화",2],["MZ세대","문화",1],["AI 가상 피팅","신체 긍정",2],["AI 가상 피팅","관점",2],["신체 긍정","관점",1],["문화적 전유","전통 복식",1],["문화적 전유","현대적 재해석",1],["문화적 전유","문화",2],["전통 복식","창의성",1],["버추얼 인플루언서","브랜드 메시지",2],["버추얼 인플루언서","소통",2],["브랜드 메시지","소통",1],["패스트 패션","환경 오염",2],["패스트 패션","패션 민주화",1],["패스트 패션","재현",2],["환경 오염","재현",1],["젠더리스","사회적 역할",2],["젠더리스","변화",2],["사회적 역할","변화",1]
+        ],
+        color: '#A0C4FF'
+      },
+      "T2": {
+        edges: [
+          ["정체성","디지털 패션",4],["정체성","상호작용",3],["정체성","비물질성",2],["창의성","생성형 AI",5],["창의성","예술적 가치",4],["창의성","인간 주체성",3],["관점","친환경 패션",4],["관점","윤리적 소비",3],["관점","환경 보호",5],["관점","정당한 비용",2],["변화","생성형 AI",4],["변화","패션 산업",3],["변화","가치 평가",2],["생성형 AI","디지털 패션",3],["친환경 패션","환경 보호",4],["윤리적 소비","환경 보호",3],["예술적 가치","인간 주체성",2]
+        ],
+        color: '#FFADAD'
+      }
+    };
+
+    // Tom Select 인스턴스
+    new TomSelect('#dataset-select', { maxItems: 1, onChange: renderFromSelect });
+
+    function buildNetworkData(edges) {
+      const nodesMap = {};
+      edges.forEach(e => {
+        const [a,b,w] = e;
+        nodesMap[a] = (nodesMap[a] || 0) + 1;
+        nodesMap[b] = (nodesMap[b] || 0) + 1;
+      });
+      const nodes = Object.keys(nodesMap).map((k, i) => ({ id: i+1, label: k, value: nodesMap[k] }));
+      const idByLabel = {};
+      nodes.forEach(n => idByLabel[n.label] = n.id);
+      const visEdges = edges.map(e => ({ from: idByLabel[e[0]], to: idByLabel[e[1]], value: e[2], title: '연결 강도: '+e[2] }));
+      return { nodes, edges: visEdges };
+    }
+
+    let network = null;
+    function renderDataset(name) {
+      const spec = datasets[name];
+      const data = buildNetworkData(spec.edges);
+      const container = document.getElementById('network');
+      const options = {
+        nodes: { shape: 'dot', size: 16, font: { size: 18 } },
+        edges: { width: 2, color: {inherit: 'from'} },
+        physics: { stabilization: false, barnesHut: { gravitationalConstant: -2000, springLength: 200 } }
+      };
+      if (network) network.destroy();
+      // apply color per node
+      data.nodes.forEach(n => n.color = spec.color);
+      network = new vis.Network(container, data, options);
+    }
+
+    function renderFromSelect(value) {
+      renderDataset(value || document.getElementById('dataset-select').value);
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', () => renderFromSelect('T1'));
+
+    // 초기 렌더링
+    renderDataset('T1');
+  </script>
+</body>
+</html>
